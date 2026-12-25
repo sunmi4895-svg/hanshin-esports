@@ -150,9 +150,12 @@ if (typeof SITE === "undefined") {
       }, 120);
     }
 
-    bar.addEventListener("mouseenter", open);
+    $("#nav").addEventListener("mouseenter", open);
     bar.addEventListener("mouseleave", close);
-    bar.addEventListener("focusin", open);
+    bar.addEventListener("focusin", e => {
+      if (e.target.closest(".site-language")) close();
+    });
+    $("#nav").addEventListener("focusin", open);
     bar.addEventListener("focusout", e => { if (!bar.contains(e.relatedTarget)) close(); });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") { mega.hidden = true; bar.classList.remove("is-open"); hot(-1); }
@@ -245,12 +248,7 @@ if (typeof SITE === "undefined") {
       document.title = "E.C.Seminar · " + SITE.univ;
       return;
     }
-    el.innerHTML =
-      '<div class="wrap">' +
-        (page === "members" ? "" : '<p class="eyebrow">' + esc(info.eyebrow) + '</p>') +
-        '<h1 class="page-title">' + esc(info.title) + '</h1>' +
-        (page === "members" ? "" : '<p class="page-desc">' + esc(info.desc) + '</p>') +
-      '</div>';
+    el.innerHTML = '<div class="wrap"><h1 class="page-title">' + esc(info.title) + '</h1></div>';
     document.title = info.title + " · " + SITE.name;
   }
 
@@ -398,48 +396,83 @@ if (typeof SITE === "undefined") {
       (b.pinned === true) - (a.pinned === true) || b.date.localeCompare(a.date));
     const more = $("#noticeMore");
     const filters = $("#noticeFilters");
-    const categories = ['전체', ...new Set(['공지', '모집', '행사', '수상', ...rows.map(n => n.tag)]
-      .filter(tag => rows.some(n => n.tag === tag)))];
-    const SHOW = 4;
-    let expanded = false;
-    let category = '전체';
-    function draw() {
-      const matching = rows.filter(n => category === '전체' || n.tag === category);
-      const list = expanded ? matching : matching.slice(0, SHOW);
-      box.innerHTML = list.length ? list.map(n => {
+    const categories = ['공지', '동아리', '모집', '수상', '학술대회', '행사'];
+    const archive = $('#noticeArchive');
+    const archiveList = $('#archiveList');
+    const archiveFilters = $('#archiveFilters');
+    const viewer = $('#noticeViewer');
+    const photoPath = (id, suffix = '') => 'assets/images/notices/' + id + suffix + '.jpg?v=2';
+    for (const panel of [box, archiveList]) panel.addEventListener('error', event => {
+      if (event.target.matches('.nt-cover img')) event.target.remove();
+    }, true);
+    let current, position;
+    function displayPhoto(index) {
+      const count = current.photos.length;
+      position = (index + count) % count;
+      $('#noticeImage').src = photoPath(current.photos[position]);
+      const title = current.title.replaceAll('\n', ' ');
+      $('#noticeImage').alt = title + ' 사진 ' + (position + 1);
+      $('#noticeCaption').textContent = title;
+      $('#noticePosition').textContent = dot(current.photoDates?.[position] || current.date) +
+        (count > 1 ? ' · ' + (position + 1) + ' / ' + count : '');
+      $('#noticePrev').hidden = $('#noticeNext').hidden = count === 1;
+    }
+    for (const panel of [box, archiveList]) panel.addEventListener('click', event => {
+      const card = event.target.closest('[data-notice]');
+      if (!card) return;
+      current = rows[card.dataset.notice];
+      displayPhoto(0);
+      viewer.showModal();
+    });
+    $('#noticePrev').onclick = () => displayPhoto(position - 1);
+    $('#noticeNext').onclick = () => displayPhoto(position + 1);
+    viewer.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') displayPhoto(position - 1);
+      if (event.key === 'ArrowRight') displayPhoto(position + 1);
+    });
+    function draw(target, controls, category) {
+      const matching = category ? rows.filter(n => n.tag === category) : rows;
+      const list = target === box ? matching.slice(0, 4) : matching;
+      target.innerHTML = list.length ? list.map(n => {
+        const dates = [...new Set(n.photoDates || [n.date])].sort()
+          .map(date => '<time datetime="' + esc(date) + '">' + esc(dot(date)) + '</time>');
         const inner = '<span class="nt-head"><span class="nt-tag">' + esc(n.tag) + '</span>' +
           (n.pinned ? '<span class="nt-pin">고정</span>' : '') +
           (isNew(n.date) ? '<span class="nt-new">NEW</span>' : '') + '</span>' +
           '<span class="nt-title">' + esc(n.title) + '</span>' +
           (n.desc ? '<span class="nt-desc">' + esc(n.desc) + '</span>' : '') +
-          '<time class="nt-date" datetime="' + esc(n.date) + '">' + esc(dot(n.date)) + '</time>';
+          '<span class="nt-date">' + dates.join(' · ') + '</span>';
+        if (n.photos?.[0]) {
+          return '<button class="nt nt-photo reveal" type="button" aria-haspopup="dialog" data-notice="' + rows.indexOf(n) + '">' +
+            '<span class="nt-cover"><img loading="lazy" alt="" src="' + esc(photoPath(n.photos[0], '-thumb')) + '"></span>' + inner + '</button>';
+        }
         return n.url
           ? '<a class="nt reveal" href="' + esc(n.url) + '" target="_blank" rel="noopener">' + inner + '</a>'
           : '<div class="nt reveal">' + inner + '</div>';
       }).join('') : '<p class="empty">등록된 공지가 없습니다.</p>';
-      if (more) {
-        more.hidden = matching.length <= SHOW;
-        more.textContent = expanded ? '접기 −' : '더보기 +';
-        more.setAttribute('aria-expanded', String(expanded));
-      }
-      if (filters) filters.querySelectorAll('button').forEach(button => {
+      controls.querySelectorAll('button').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.category === category));
       });
       observe();
     }
-    if (filters) {
-      filters.innerHTML = categories.map(tag => '<button type="button" data-category="' + esc(tag) +
-        '" aria-controls="noticeList" aria-pressed="false">' + esc(tag) + '</button>').join('');
-      filters.addEventListener('click', event => {
+    function setupFilters(controls, target, tags) {
+      controls.innerHTML = tags.map(tag => '<button type="button" data-category="' + esc(tag) +
+        '" aria-controls="' + target.id + '" aria-pressed="false">' + esc(tag || '전체') + '</button>').join('');
+      controls.addEventListener('click', event => {
         const button = event.target.closest('button[data-category]');
         if (!button) return;
-        category = button.dataset.category;
-        expanded = false;
-        draw();
+        const reset = target === box && button.getAttribute('aria-pressed') === 'true';
+        draw(target, controls, reset ? '' : button.dataset.category);
       });
     }
-    if (more) more.addEventListener('click', () => { expanded = !expanded; draw(); });
-    draw();
+    setupFilters(filters, box, categories);
+    setupFilters(archiveFilters, archiveList, ['', ...categories]);
+    more.addEventListener('click', () => {
+      archive.showModal();
+      draw(archiveList, archiveFilters, '');
+      archive.scrollTop = 0;
+    });
+    draw(box, filters, '');
   }
 
   /* 세미나 — 예정은 가까운 날짜 순으로 위에, 완료는 최신순으로 아래에 */
@@ -488,22 +521,38 @@ if (typeof SITE === "undefined") {
      역사·연혁
      ====================================================================== */
   function renderHistory() {
+    const panels = $$('[data-about]');
+    function showAbout() {
+      const key = location.hash.slice(1);
+      const active = panels.find(panel => panel.dataset.about === key) || panels[0];
+      panels.forEach(panel => { panel.hidden = panel !== active; });
+      $$('.about-nav a').forEach(link => {
+        const selected = link.hash === '#' + active.dataset.about;
+        link.classList.toggle('on', selected);
+        if (selected) {
+          link.setAttribute('aria-current', 'page');
+          const titles = { intro:'대학원소개', timeline:'연혁', directions:'찾아오시는길' };
+          document.title = titles[active.dataset.about] + ' · ' + SITE.name;
+        } else link.removeAttribute('aria-current');
+      });
+
+    }
+    showAbout();
+    window.addEventListener('hashchange', showAbout);
     const intro = $("#homeIntro");
     if (intro) {
       const welcome = GRADUATE_WELCOME;
+      const paragraphs = welcome.paragraphs.filter(text => text.trim());
       intro.innerHTML = '<div class="wrap graduate-welcome">' +
         '<div class="graduate-welcome-copy"><p class="welcome-label">대학원소개</p>' +
           '<h2>한신대학교 일반대학원<br>e스포츠융합(협)</h2>' +
-          (welcome.paragraphs.length
-            ? '<div class="welcome-prose">' + welcome.paragraphs.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>'
-            : '<div class="welcome-copy-placeholder"><p>대학원 소개 글 준비 중입니다.</p><p>최은경 교수님의 소개 글이 이곳에 들어갈 예정입니다.</p></div>') +
+          (paragraphs.length ? '<div class="welcome-prose">' +
+            paragraphs.map(text => '<p>' + esc(text) + '</p>').join('') + '</div>' : '') +
         '</div><figure class="graduate-welcome-photo">' +
-          (welcome.photo ? '<img src="' + esc(welcome.photo) + '" alt="최은경 교수님">'
-            : '<div class="welcome-photo-placeholder"><span>최은경 교수님</span><span>사진 준비 중</span></div>') +
+          (welcome.photo ? '<img src="' + esc(welcome.photo) + '" alt="최은경 교수님" width="354" height="472">' : '') +
           '<figcaption class="welcome-caption"><p>e스포츠 융합(협)</p>' +
             '<div class="welcome-sign-row"><span>주임교수 <strong>최은경</strong></span>' +
-              (welcome.signature ? '<img class="welcome-sign-image" src="' + esc(welcome.signature) + '" alt="최은경 교수님 서명">'
-                : '<span class="welcome-sign-placeholder">사인 이미지 준비 중</span>') +
+              (welcome.signature ? '<img class="welcome-sign-image" src="' + esc(welcome.signature) + '" alt="최은경 교수님 서명">' : '') +
             '</div></figcaption>' +
         '</figure></div>';
     }
@@ -514,12 +563,12 @@ if (typeof SITE === "undefined") {
       '<div class="rail-item reveal' + (i === 0 ? ' is-first' : '') + '">' +
         '<div class="rail-y">' + esc(h.year) + '</div>' +
         '<h3 class="rail-t">' + esc(h.title) + '</h3>' +
-        '<p class="rail-d">' + esc(h.desc) + '</p>' +
       '</div>').join("");
 
     /* 사진 + 설명 블록 */
     const box = $("#programList");
     if (!box || typeof PROGRAMS === "undefined") return;
+    box.closest("section").hidden = !PROGRAMS.length;
     box.innerHTML = PROGRAMS.map(p =>
       '<article class="pgm reveal' + (p.image ? '' : ' pgm--notext') + '">' +
         (p.image
@@ -537,6 +586,8 @@ if (typeof SITE === "undefined") {
      학술 활동
      ====================================================================== */
   function renderResearch() {
+    $("#barChart").closest("aside").hidden = !PUBLICATIONS.length;
+    $("#pubYear").hidden = $("#pubSearch").hidden = !PUBLICATIONS.length;
     const years = {};
     PUBLICATIONS.forEach(p => years[p.year] = (years[p.year] || 0) + 1);
     const ys = Object.keys(years).sort((a, b) => b.localeCompare(a)).slice(0, 6);
@@ -559,7 +610,7 @@ if (typeof SITE === "undefined") {
                      (!q || (p.title + p.venue + p.authors).toLowerCase().includes(q)))
         .sort((a, b) => b.year.localeCompare(a.year));
 
-      $("#pubCount").textContent = "총 " + rows.length + "건";
+      $("#pubCount").textContent = rows.length ? "총 " + rows.length + "건" : "";
       $("#pubList").innerHTML = rows.length ? rows.map(p => {
         const cls = p.type === "수상" ? "badge badge--award" : p.type === "학술지 등재" ? "badge badge--journal" : "badge";
         return '<article class="rec reveal">' +
@@ -568,7 +619,7 @@ if (typeof SITE === "undefined") {
           '<p class="rec-m"><b>' + esc(p.authors) + '</b> &middot; ' + esc(p.venue) + (p.pages ? ' &middot; ' + esc(p.pages) : '') + '</p>' +
           '<div class="badges"><span class="' + cls + '">' + esc(p.type) + '</span>' +
           (p.award ? '<span class="badge badge--award">' + esc(p.award) + '</span>' : '') + '</div></div></article>';
-      }).join("") : '<p class="empty">조건에 맞는 기록이 없습니다. 필터를 바꿔 보세요.</p>';
+      }).join("") : PUBLICATIONS.length ? '<p class="empty">검색 결과가 없습니다.</p>' : "";
       observe();
     }
 
@@ -591,14 +642,16 @@ if (typeof SITE === "undefined") {
      ====================================================================== */
   function renderOutreach() {
     const GROUPS = {
+      media:    { data: MEDIA, subs: ["전체", "영상", "사진", "방송", "기타"] },
+      sns:      { data: SITE.sns.filter(item => item.url).map(item => ({title:item.label, url:item.url, date:""})), subs: [] },
       news:     { data: NEWS,     subs: ["전체", "학교", "플레이브릿지"] },
       campus:   { data: CAMPUS,   subs: ["전체", "ECS", "베리어프리", "총장배", "기타"] },
       external: { data: EXTERNAL, subs: ["전체", "학회", "장애인 e스포츠", "현장 답사", "MT", "기타"] }
     };
-    let gKey = "news", sKey = "전체";
+    let gKey = "media", sKey = "전체";
 
     function drawSubs() {
-      $("#subTabs").innerHTML = GROUPS[gKey].subs.map(s =>
+      $("#subTabs").innerHTML = !GROUPS[gKey].data.length ? "" : GROUPS[gKey].subs.map(s =>
         '<button class="chip' + (s === sKey ? ' on' : '') + '" data-sub="' + esc(s) + '">' + esc(s) + '</button>').join("");
       $$('[data-sub]').forEach(b => b.addEventListener("click", () => { sKey = b.dataset.sub; drawSubs(); drawActs(); }));
     }
@@ -607,7 +660,7 @@ if (typeof SITE === "undefined") {
       const rows = GROUPS[gKey].data
         .filter(a => sKey === "전체" || a.sub === sKey)
         .sort((a, b) => b.date.localeCompare(a.date));
-      $("#actCount").textContent = "총 " + rows.length + "건";
+      $("#actCount").textContent = rows.length ? "총 " + rows.length + "건" : "";
       $("#actList").innerHTML = rows.length ? rows.map(a =>
         '<article class="card reveal">' +
           (a.image ? '<img class="card-img" src="' + esc(a.image) + '" alt="' + esc(a.title) + '" loading="lazy">' : '') +
@@ -615,16 +668,20 @@ if (typeof SITE === "undefined") {
           '<span class="card-tag">' + esc(a.sub) + '</span></div>' +
           '<h3>' + esc(a.title) + '</h3><p>' + esc(a.desc) + '</p>' +
           (a.url ? '<a class="more" href="' + esc(a.url) + '" target="_blank" rel="noopener">자세히 보기 &rarr;</a>' : '') +
-        '</article>').join("") : '<p class="empty">아직 등록된 활동이 없습니다.</p>';
+        '</article>').join("") : "";
       observe();
     }
 
-    $$('[data-group]').forEach(b => b.addEventListener("click", () => {
-      $$('[data-group]').forEach(x => x.setAttribute("aria-selected", "false"));
-      b.setAttribute("aria-selected", "true");
-      gKey = b.dataset.group; sKey = "전체"; drawSubs(); drawActs();
-    }));
-    drawSubs(); drawActs();
+    function selectGroup() {
+      const hash = location.hash.slice(1);
+      gKey = Object.hasOwn(GROUPS, hash) ? hash : "media";
+      sKey = "전체";
+      $$('[data-group]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.group === gKey)));
+      drawSubs(); drawActs();
+    }
+    $$('[data-group]').forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.group; }));
+    window.addEventListener("hashchange", selectGroup);
+    selectGroup();
   }
 
   /* ======================================================================
@@ -860,6 +917,9 @@ if (typeof SITE === "undefined") {
     $("#faqList").innerHTML = FAQ.map(f =>
       '<details class="faq reveal"><summary>' + esc(f.q) + '</summary><p class="a">' + esc(f.a) + '</p></details>').join("");
 
+    $("#faqList").hidden = !FAQ.length;
+    $(".qa-grid").hidden = !FAQ.length && !SITE.email && !SITE.formUrl;
+    $(".qa-grid .form").hidden = !SITE.email && !SITE.formUrl;
     $("#qSend").addEventListener("click", () => {
       if (SITE.formUrl) { window.open(SITE.formUrl, "_blank", "noopener"); return; }
       const name = $("#qName").value.trim(), from = $("#qFrom").value.trim();

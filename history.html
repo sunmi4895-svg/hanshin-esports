@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>소개 · 한신대학교</title>
-<meta name="description" content="연구실의 설립부터 현재까지의 연혁입니다." />
+<meta name="description" content="한신대학교 일반대학원 e스포츠융합(협) 소개, 연혁 및 찾아오시는길입니다." />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" crossorigin />
-<link rel="stylesheet" href="assets/css/style.css?v=20260913-prof-intro" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261226-intro" />
 </head>
 <body data-page="history">
 
@@ -19,23 +19,25 @@
 <main id="main">
 
   <section class="pagehead" id="pageHead"></section>
-   <!-- 소개글 : data.js 의 INTRO.paragraphs -->
-  <div id="intro"><section class="sec-intro" id="homeIntro"></section></div>
+  <nav class="wrap tools about-nav" aria-label="소개 하위 메뉴">
+    <a class="chip" href="#intro">대학원소개</a>
+    <a class="chip" href="#timeline">연혁</a>
+    <a class="chip" href="#directions">찾아오시는길</a>
+  </nav>
 
-    <section class="sec" id="timeline">
+  <div data-about="intro">
+    <section class="sec-intro" id="homeIntro"></section>
+    <section class="sec sec--alt">
+      <div class="wrap" id="programList"></div>
+    </section>
+  </div>
+
+  <section class="sec" data-about="timeline" aria-label="연혁" hidden>
     <div class="wrap">
       <div class="rail" id="historyRail"></div>
     </div>
   </section>
-   <!-- 연구 갈래 3칸 : data.js 의 AREAS -->
-  <section class="areas" id="homeAreas"></section>
-
-  <!-- 사진 + 설명 블록 : data.js 의 PROGRAMS -->
-  <section class="sec sec--alt">
-    <div class="wrap" id="programList"></div>
-  </section>
-
-  <section class="sec" id="directions" aria-labelledby="directionsTitle">
+  <section class="sec" data-about="directions" hidden aria-labelledby="directionsTitle">
     <div class="wrap">
       <h2 class="sec-title" id="directionsTitle">찾아오시는길</h2>
       <p id="directionsAddress"></p>
@@ -46,7 +48,8 @@
 <!-- 푸터도 자동으로 채워집니다 -->
 <footer id="siteFooter"></footer>
 
-<script src="assets/js/data.js?v=20260913-prof-intro"></script>
-<script src="assets/js/app.js?v=20260913-prof-intro"></script>
+<script src="assets/js/data.js?v=20261225-chair"></script>
+<script src="assets/js/app.js?v=20261226-intro"></script>
+<script src="assets/js/languages.js?v=20261225-chair"></script>
 </body>
 </html>

@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Q&amp;A · e스포츠 연구실</title>
-<meta name="description" content="연구실 문의와 자주 묻는 질문입니다." />
+<meta name="description" content="한신대학교 e스포츠융합전공 Q&A" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" crossorigin />
-<link rel="stylesheet" href="assets/css/style.css?v=20260913-profile-full" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261225-chair" />
 </head>
 <body data-page="qna">
 
@@ -24,9 +24,9 @@
       <div id="faqList"></div>
       <div class="form">
         <label for="qName">이름</label>
-        <input class="field" id="qName" placeholder="홍길동" />
+        <input class="field" id="qName" />
         <label for="qFrom">회신받을 이메일</label>
-        <input class="field" id="qFrom" type="email" placeholder="you@example.com" />
+        <input class="field" id="qFrom" type="email" />
         <label for="qType">문의 유형</label>
         <select class="field" id="qType">
           <option>대학원 진학 문의</option>
@@ -38,8 +38,7 @@
         <label for="qBody">문의 내용</label>
         <textarea class="field" id="qBody" placeholder="궁금하신 내용을 적어 주세요."></textarea>
         <button class="btn" id="qSend" type="button">메일 앱으로 보내기</button>
-        <p class="note">누르시면 작성한 내용이 담긴 메일 창이 열립니다. 정적 페이지라 서버로 직접 전송되지는 않습니다.
-          웹에서 바로 접수받고 싶으시면 구글 폼 주소를 <code>SITE.formUrl</code> 에 넣어 주세요.</p>
+
         <p class="note" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--line)">
           <strong>찾아오시는 길</strong><br><span id="contactAddr"></span><br><span id="contactMail"></span></p>
       </div>
@@ -51,7 +50,8 @@
 <!-- 푸터도 자동으로 채워집니다 -->
 <footer id="siteFooter"></footer>
 
-<script src="assets/js/data.js?v=20260913-profile-full"></script>
-<script src="assets/js/app.js?v=20260913-profile-full"></script>
+<script src="assets/js/data.js?v=20261225-chair"></script>
+<script src="assets/js/app.js?v=20261225-chair"></script>
+<script src="assets/js/languages.js?v=20261225-chair"></script>
 </body>
 </html>

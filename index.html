@@ -7,7 +7,7 @@
 <meta name="description" content="한신대학교 e스포츠 연구실입니다." />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" crossorigin />
-<link rel="stylesheet" href="assets/css/style.css?v=20260929-notice-layout" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261226-intro" />
 </head>
 <body data-page="home">
 
@@ -25,18 +25,39 @@
     <div class="wrap">
       <div class="home-notice-heading">
         <div><h2 id="homeNoticeTitle"><span class="notice-title-accent">LES</span> NOTICE</h2></div>
-        <button class="home-notice-more" id="noticeMore" type="button" aria-controls="noticeList" aria-expanded="false" hidden>더보기 +</button>
+        <button class="home-notice-more" id="noticeMore" type="button" aria-controls="noticeArchive" aria-haspopup="dialog">전체</button>
       </div>
       <div class="notice-filters" id="noticeFilters" role="group" aria-label="공지 분류"></div>
       <div class="notice-grid" id="noticeList" aria-live="polite"></div>
     </div>
   </section>
 
+  <dialog id="noticeArchive" class="home-notices" aria-labelledby="archiveHeading">
+    <div class="archive-inner">
+      <div class="home-notice-heading">
+        <h2 id="archiveHeading"><span class="notice-title-accent">LES</span> NOTICE</h2>
+        <form method="dialog"><button class="home-notice-more" autofocus>닫기 ×</button></form>
+      </div>
+      <div class="notice-filters" id="archiveFilters" role="group" aria-label="전체 목록 분류"></div>
+      <div class="notice-grid" id="archiveList" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <dialog id="noticeViewer" aria-labelledby="noticeCaption">
+    <form method="dialog"><button aria-label="사진 닫기" autofocus>×</button></form>
+    <img id="noticeImage" alt="">
+    <div class="viewer-footer">
+      <button type="button" id="noticePrev" aria-label="이전 사진">‹</button>
+      <div aria-live="polite"><strong id="noticeCaption"></strong><div id="noticePosition"></div></div>
+      <button type="button" id="noticeNext" aria-label="다음 사진">›</button>
+    </div>
+  </dialog>
 </main>
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/js/data.js?v=20260913-profile-full"></script>
-<script src="assets/js/app.js?v=20260929-notice-layout"></script>
+<script src="assets/js/data.js?v=20261225-chair"></script>
+<script src="assets/js/app.js?v=20261225-chair"></script>
+<script src="assets/js/languages.js?v=20261225-chair"></script>
 </body>
 </html>

@@ -833,6 +833,11 @@ body[data-page="home"] .home-hero--photo{
 }
 /* 메인 사진 아래 공지 카드 */
 .home-notices{padding:52px 0 60px; background:#F7F7F9; color:#171717;}
+.home-notices:has(.notice-grid > .empty){background:#fff;}
+.home-notices .notice-grid > .empty{
+  margin:0; padding:0; min-height:164px; border:0; background:#fff;
+  text-indent:-9999px; white-space:nowrap; overflow:hidden; min-width:0;
+}
 .home-notice-heading{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:22px;}
 .home-notice-en{margin:0 0 8px; font-size:13px; font-weight:700; letter-spacing:.1em; color:#666;}
 .home-notice-heading h2{margin:0; font-size:clamp(30px,3vw,40px); line-height:1.2; letter-spacing:-.04em;}
@@ -846,7 +851,19 @@ body[data-page="home"] .home-hero--photo{
 .home-notice-more:focus-visible,.notice-filters button:focus-visible,.home-notices a.nt:focus-visible{outline:2px solid #6B4DB2;outline-offset:4px;}
 .home-notices .notice-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
 .home-notices .nt{min-width:0;min-height:196px;gap:14px;padding:24px 22px 20px;border:1px solid #E8E8ED;border-radius:18px;background:#FFF;color:#171717;box-shadow:0 5px 16px rgba(25,20,40,.035);}
-.home-notices .nt-title{font-size:19px;font-weight:700;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;}
+.home-notices .nt{container-type:inline-size;}
+.home-notices .nt-title{
+  font-size:19px;font-size:min(19px,calc((100cqi - 38px) / 14));
+  font-weight:700;line-height:1.55;letter-spacing:-.025em;
+  white-space:pre-line;word-break:keep-all;text-wrap:balance;
+}
+.nt-date time{white-space:nowrap;}
+@media(min-width:1001px) and (max-width:1200px){
+  .home-notices .notice-grid{gap:14px;}
+  .home-notices .nt-photo > :not(.nt-cover){margin-inline:12px;}
+  .home-notices .nt-title{font-size:min(17px,calc((100cqi - 26px) / 14));}
+  #noticeList .nt-date,#archiveList .nt-date{font-size:13px;}
+}
 .home-notices .nt-tag{padding:0;border:0;font-size:13px;font-weight:600;color:#696173;letter-spacing:0;}
 .home-notices .nt-pin{color:#696173;border-color:#E2DEE9;font-size:11px;padding:1px 6px;}
 .home-notices .nt-new{background:#6B4DB2;color:#FFF;}
@@ -972,19 +989,22 @@ body[data-page="home"]{background:#FFFFFF;}
 
 #homeHero > .wrap,#homeHero .hero-credit{z-index:2;}
 
-#intro,#timeline,#directions{scroll-margin-top:110px;}
+.about-nav{padding-top:32px;margin-bottom:0;}
+[data-about][hidden],body[data-page="history"] .page-desc[hidden]{display:none;}
+
+
 #directionsAddress{font-size:18px; word-break:keep-all;}
 
 /* 찾아오시는길 제목과 주소를 하나의 간결한 안내 블록으로 표시 */
-#directions{padding:28px 0;}
-#directions > .wrap{display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 24px;}
+[data-about="directions"]{padding:28px 0;}
+[data-about="directions"] > .wrap{display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 24px;}
 #directionsTitle{margin:0; font-size:20px; line-height:1.6; flex-shrink:0;}
 #directionsAddress{margin:0; font-size:17px; line-height:1.8;}
 
 /* 소개 메뉴의 긴 하위 항목도 한 칸 안에서 한 줄로 표시 */
 @media(min-width:1181px){
-  #nav > a[href="history.html"]{min-width:132px;}
-  .mega-col a[href="history.html#directions"]{white-space:nowrap; overflow-wrap:normal;}
+  #nav > a[href^="history.html"]{min-width:132px;}
+  .mega-col a[href$="#directions"]{white-space:nowrap; overflow-wrap:normal;}
 }
 
 /* 홈을 제외한 페이지: 흰 바탕과 검정 글씨 */
@@ -1034,26 +1054,27 @@ body:not([data-page="home"]) ::selection{background:#222222; color:#FFFFFF;}
 #memberModal .modal-en{font-size:17px;}
 
 /* 교수님 대학원 소개: 글 왼쪽, 큰 사진 오른쪽 */
-.graduate-welcome{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(32px,6vw,88px); align-items:center;}
-.welcome-label{font-size:16px; font-weight:600; margin:0 0 20px;}
-.graduate-welcome-copy h2{font-size:clamp(26px,3vw,40px); line-height:1.4; margin:0 0 32px; word-break:keep-all;}
-.welcome-copy-placeholder{border:1px dashed #CCCCCC; background:#FAFAFA; padding:28px; min-height:200px; display:flex; flex-direction:column; justify-content:center;}
-.welcome-copy-placeholder p{margin:0 0 8px; color:#555555; font-size:16px;}
-.welcome-prose{font-size:18px; line-height:1.9; word-break:keep-all;}
-.welcome-signature{margin:28px 0 0; font-size:17px;}
-.welcome-signature strong{font-size:22px; margin-left:10px;}
-.graduate-welcome-photo{margin:0;}
-.graduate-welcome-photo img,.welcome-photo-placeholder{width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:4px;}
-.welcome-photo-placeholder{background:#F3F3F3; border:1px solid #DDDDDD; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#666666;}
-.welcome-photo-placeholder span:first-child{font-size:24px; font-weight:600; color:#333333;}
-@media(max-width:760px){.graduate-welcome{grid-template-columns:1fr;} .graduate-welcome-photo{width:100%; max-width:460px; justify-self:center;}}
-
-.welcome-caption{padding-top:20px; color:#111111;}
-.welcome-caption > p{margin:0 0 8px; font-size:18px;}
-.welcome-sign-row{display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:19px;}
+#homeIntro.sec-intro{padding-block:clamp(36px,4vw,60px);}
+.graduate-welcome{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  gap:clamp(32px,6vw,88px);align-items:center;
+}
+.welcome-label{font-size:16px;font-weight:600;margin:0 0 16px;}
+.graduate-welcome-copy h2{font-size:clamp(26px,3vw,40px);line-height:1.4;margin:0;word-break:keep-all;letter-spacing:-.025em;}
+.welcome-prose{margin-top:28px;font-size:18px;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere;}
+.graduate-welcome-photo{margin:0;width:100%;max-width:354px;justify-self:center;}
+.graduate-welcome-photo > img{display:block;width:100%;height:auto;border-radius:4px;}
+.welcome-caption{padding-top:16px;color:#111;}
+.welcome-caption > p{margin:0 0 4px;font-size:17px;}
+.welcome-sign-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:19px;}
 .welcome-sign-row strong{margin-left:6px;}
-.graduate-welcome-photo .welcome-sign-image{width:130px; height:56px; aspect-ratio:auto; object-fit:contain; border-radius:0;}
-.welcome-sign-placeholder{display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 12px; border:1px dashed #CCCCCC; font-size:13px; color:#666666;}
+.welcome-sign-image{width:130px;height:56px;object-fit:contain;}
+@media(max-width:760px){
+  .graduate-welcome{grid-template-columns:1fr;gap:26px;}
+  .graduate-welcome-photo{max-width:300px;}
+  .graduate-welcome-copy:has(h2:last-child){text-align:center;}
+  .welcome-prose{font-size:16px;}
+}
 
 .seminar-ko{font-size:24px; font-weight:600; margin:24px 0 6px;}
 .seminar-en{font-size:20px; font-weight:400; margin:0; color:#333333;}
@@ -1121,3 +1142,104 @@ body[data-page="members"] .photo.portrait-frame{background:#FFF;}
 .portrait-frame img{position:absolute;display:block;max-width:none;margin:0;object-fit:fill;}
 
 #studentList .photo-ph{aspect-ratio:1106/1422;}
+
+/* LES NOTICE 활동 사진 */
+.home-notices .nt-photo{padding:0 0 18px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;gap:10px;}
+.nt-photo > :not(.nt-cover){margin-inline:18px;}
+.nt-cover{
+  position:relative; display:block; flex:none; width:100%; aspect-ratio:4/3;
+  overflow:hidden; border-radius:17px 17px 0 0; background:#fff; margin-bottom:6px;
+}
+.nt-cover img{
+  position:absolute; inset:0; display:block; width:100%; height:100%;
+  object-fit:cover; object-position:center;
+}
+.home-notices .nt-photo:hover,.home-notices .nt-photo:focus-visible{border-color:#9076c4;box-shadow:0 8px 20px #38235a16;}
+.nt-photo:hover .nt-title{color:#5d409b;}
+body:has(#noticeViewer[open]){overflow:hidden;}
+#noticeViewer{margin:auto;padding:0;border:none;border-radius:12px;background:#121216;color:white;width: min(94vw,1100px);max-height:94dvh;}
+#noticeViewer::backdrop{background:rgba(0,0,0,.8);}
+#noticeImage{display:block;width:100%;height:70vh;height:70dvh;object-fit:contain;}
+#noticeViewer button{background:#24242cdd;color:white;font:32px/1 sans-serif;border:1px solid #ffffff50;border-radius:50%;width:44px;height:44px;flex:none;cursor:pointer;}
+#noticeViewer form{position:absolute;top:12px;right:12px;}
+.viewer-footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
+.viewer-footer div[aria-live]{flex:1;}
+#noticePosition{font-size:14px;color:#ccc;margin-top:4px;}
+@media(max-height:550px){#noticeImage{height:60dvh;}}
+
+body:has(#noticeArchive[open]){overflow:hidden;}
+#noticeArchive{
+  position:fixed; inset:0; width:100%; height:100%; height:100dvh;
+  max-width:none; max-height:none; margin:0; border:0; padding:0;
+  overscroll-behavior:contain; overflow-y:auto;
+}
+.archive-inner{max-width:var(--maxw);margin:auto;padding:32px 24px 60px;}
+#noticeArchive .home-notice-heading{position:sticky;top:0;z-index:2;background:inherit;padding:16px 0;align-items:center;}
+#noticeArchive .archive-inner{background:inherit;}
+@media(max-width:600px){
+  .notice-filters{column-gap:clamp(9px,3vw,18px);row-gap:4px;}
+  .notice-filters button{font-size:15px;}
+  #archiveFilters{display:grid;grid-template-columns:repeat(4,1fr);}
+  #archiveHeading{font-size:24px;}
+}
+
+/* Language selection and translated pages */
+.site-language{
+  grid-column:3;grid-row:1;justify-self:end;flex:none;
+  line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;
+  padding:8px 6px;border:1px solid #d7d7dc;border-radius:7px;background:#fff;color:#191919;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;min-height:38px;padding-inline:10px;color:#191919;
+}
+.site-language::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-inline:2px;}
+.site-language select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;}
+@media(max-width:520px){
+  .site-language svg{display:none;}
+  .topbar-in .site-language{padding-inline:7px;}
+
+}
+.site-language:focus-within{outline:3px solid #9272dc;outline-offset:3px;}
+body[data-page="home"] .site-language{background:#10101880;color:#fff;border-color:#ffffff96;}
+.site-language option{background:#fff;color:#171717;}
+@media(min-width:1181px) and (max-width:1560px){
+  .topbar-in{grid-template-columns:auto minmax(0,1fr) auto;gap:12px;}
+  .brand-logo{width:clamp(174px,15vw,232px);}
+  .nav{grid-auto-columns:minmax(76px,max-content);}
+  .nav > a{font-size:clamp(16px,1.32vw,20px);padding-inline:7px;}
+  .mega-col a{font-size:16px;}
+}
+@media(max-width:1180px){
+  .site-language{margin-left:auto;}
+}
+@media(max-width:520px){
+  .topbar-in{gap:8px;padding-inline:12px;}
+  .topbar-in .brand{flex:1;min-width:0;}
+  .topbar-in .brand-logo{max-width:100%;width:185px;}
+  .site-language{font-size:13px;padding:6px 2px;}
+  .topbar-in .navtoggle{padding:7px;font-size:14px;}
+}
+html:not(:lang(ko)) .nav-english,html:lang(en) .home-sub,html:lang(en) .seminar-en,
+.qa-grid[hidden],.qa-grid .form[hidden],#pubYear[hidden],#pubSearch[hidden],.board[hidden],.sec[hidden]{display:none;}
+html:not(:lang(ko)) #homeHero .home-headline{white-space:normal;text-wrap:balance;}
+html:not(:lang(ko)) .nt-title,html:not(:lang(ko)) .semester-table td,html:not(:lang(ko)) .rail-t{
+  word-break:normal;overflow-wrap:anywhere;
+}
+html:not(:lang(ko)) .mega-col a{white-space:normal;font-size:15px;word-break:normal;}
+html:lang(en) .nav{grid-auto-columns:minmax(104px,max-content);}
+html:lang(en) .notice-filters{flex-wrap:wrap;}
+html:lang(en) #archiveFilters{display:flex;flex-wrap:wrap;}
+html:not(:lang(ko)) .graduate-welcome-copy h2,html:not(:lang(ko)) .welcome-prose{word-break:normal;overflow-wrap:anywhere;}
+#historyRail .rail-y{font-size:16px;font-weight:700;color:#6748a7;}
+#historyRail .rail-t{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;}
+@media(max-width:600px){#historyRail .rail-t{font-size:17px;}}
+
+/* 전국장애인e스포츠대회 사진의 무대 위 천장만 표시 범위에서 제외 */
+.nt-cover img[src*="/2026-08-21-01-thumb.jpg"]{
+  max-width:none;height:120%;width:120%;inset:-16% auto auto -10%;
+}
+#noticeViewer:has(#noticeImage[src*="/2026-08-21-01.jpg"]){
+  width:min(94vw,106dvh,1100px);
+}
+#noticeImage[src*="/2026-08-21-01.jpg"]{
+  height:auto;margin-top:-10%;
+}
